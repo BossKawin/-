@@ -8,7 +8,2132 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- โหลดฟอนต์ Prompt และ Sarabun จาก Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>หอยทอด POS - ระบบขาย & คิว</title>
+    <!-- โหลดฟอนต์ Noto Sans Thai เพื่อความชัดเจนอ่านง่ายบนมือถือ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+
+            /* สีโซนทานที่ร้าน (น้ำเงินชัดเจน) */
+            --dine-bg: #eff6ff;
+            --dine-border: #1d4ed8;
+            --dine-primary: #1d4ed8;
+            --dine-primary-dark: #1e40af;
+
+            /* สีโซนกลับบ้าน (ส้มชัดเจน) */
+            --take-bg: #fff7ed;
+            --take-border: #c2410c;
+            --take-primary: #c2410c;
+            --take-primary-dark: #9a3412;
+
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --warning: #b45309;
+            --warning-bg: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            /* เผื่อพื้นที่ด้านล่างสำหรับแถบเมนูมือถือ */
+            padding-bottom: 84px;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 32px;
+            }
+        }
+
+        /* ==================== แถบด้านบน (TOP HEADER) ==================== */
+        .top-header {
+            background: #0f172a;
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+        }
+
+        .header-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            font-size: 26px;
+            line-height: 1;
+            background: #f59e0b;
+            color: #0f172a;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .header-sales-pill {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 6px 12px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .header-sales-label {
+            font-size: 11px;
+            color: #94a3b8;
+            display: block;
+        }
+
+        .header-sales-val {
+            font-size: 16px;
+            font-weight: 900;
+            color: #4ade80;
+        }
+
+        /* แถบสลับหน้าบน Desktop (ซ่อนบนมือถือ < 768px) */
+        .desktop-nav {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .desktop-nav {
+                display: flex;
+                background: #e2e8f0;
+                padding: 5px;
+                border-radius: 14px;
+                gap: 6px;
+                max-width: 1040px;
+                margin: 16px auto 0;
+            }
+
+            .desktop-tab-btn {
+                flex: 1;
+                min-height: 48px;
+                border: none;
+                border-radius: 10px;
+                background: transparent;
+                color: #334155;
+                font-family: inherit;
+                font-size: 15px;
+                font-weight: 800;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                transition: all 0.15s ease;
+            }
+
+            .desktop-tab-btn.active {
+                background: #0f172a;
+                color: #ffffff;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+            }
+        }
+
+        /* แถบนำทางด้านล่างสำหรับมือถือ (< 768px) */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background: #ffffff;
+            border-top: 2px solid #cbd5e1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            z-index: 50;
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        }
+
+        @media (min-width: 768px) {
+            .mobile-bottom-nav {
+                display: none;
+            }
+        }
+
+        .mobile-nav-btn {
+            border: none;
+            background: #ffffff;
+            color: #475569;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            position: relative;
+            min-height: 48px;
+        }
+
+        .mobile-nav-btn .nav-emoji {
+            font-size: 20px;
+            line-height: 1.1;
+        }
+
+        .mobile-nav-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .count-badge {
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+            margin-left: 4px;
+        }
+
+        /* ==================== โครงสร้างหน้า: แสดงทีละ 1 หน้าเท่านั้น ==================== */
+        .page-container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 14px 14px 20px;
+        }
+
+        @media (min-width: 768px) {
+            .page-container {
+                padding: 18px 16px 28px;
+            }
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ==================== การ์ดและปุ่มพื้นฐาน ==================== */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                padding: 18px;
+                margin-bottom: 16px;
+            }
+        }
+
+        .section-heading {
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .btn {
+            min-height: 48px;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 10px 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.08s ease, opacity 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #ffffff;
+        }
+
+        .btn-warning {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-ghost {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-line {
+            background: #06c755;
+            color: #ffffff;
+        }
+
+        /* ==================== หน้า 1: หน้าร้าน (แยกโซนน้ำเงิน vs ส้ม ชัดเจน) ==================== */
+        .zone-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 768px) {
+            .zone-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* โซนทานที่ร้าน = น้ำเงิน */
+        .zone-dine {
+            background: var(--dine-bg);
+            border: 2.5px solid var(--dine-border);
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .zone-header-dine {
+            background: var(--dine-primary);
+            color: #ffffff;
+            border-radius: 11px;
+            padding: 9px 12px;
+            font-size: 16px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .menu-btn-dine {
+            width: 100%;
+            min-height: 62px;
+            background: #ffffff;
+            color: #1e3a8a;
+            border: 2px solid var(--dine-border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .menu-btn-dine:last-child {
+            margin-bottom: 0;
+        }
+
+        .menu-btn-dine:active {
+            background: var(--dine-primary);
+            color: #ffffff;
+            transform: scale(0.98);
+        }
+
+        .price-tag-dine {
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 18px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* โซนกลับบ้าน = ส้ม */
+        .zone-take {
+            background: var(--take-bg);
+            border: 2.5px solid var(--take-border);
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .zone-header-take {
+            background: var(--take-primary);
+            color: #ffffff;
+            border-radius: 11px;
+            padding: 9px 12px;
+            font-size: 16px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .menu-btn-take {
+            width: 100%;
+            min-height: 62px;
+            background: #ffffff;
+            color: #7c2d12;
+            border: 2px solid var(--take-border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .menu-btn-take:last-child {
+            margin-bottom: 0;
+        }
+
+        .menu-btn-take:active {
+            background: var(--take-primary);
+            color: #ffffff;
+            transform: scale(0.98);
+        }
+
+        .price-tag-take {
+            background: #ffedd5;
+            color: #9a3412;
+            font-size: 18px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .menu-item-name {
+            font-size: 17px;
+            font-weight: 800;
+            display: block;
+        }
+
+        .menu-item-sub {
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        /* รายการออเดอร์ปัจจุบันในหน้าร้าน */
+        .order-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .order-row.dine {
+            background: var(--dine-bg);
+            border-color: #93c5fd;
+        }
+
+        .order-row.take {
+            background: var(--take-bg);
+            border-color: #fdba74;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1.5px solid #94a3b8;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn.del {
+            border-color: #fca5a5;
+            color: var(--danger);
+            background: #fef2f2;
+        }
+
+        .qty-num {
+            min-width: 26px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .input-box {
+            width: 100%;
+            min-height: 48px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: #0f172a;
+        }
+
+        .total-banner {
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 12px 0;
+        }
+
+        .total-amount {
+            font-size: 28px;
+            font-weight: 900;
+            color: #fbbf24;
+        }
+
+        .pay-mode-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .pay-mode-btn {
+            min-height: 48px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pay-mode-btn.active-paid {
+            background: var(--success);
+            border-color: var(--success);
+            color: #ffffff;
+        }
+
+        .pay-mode-btn.active-unpaid {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .cash-panel {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quick-cash-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .quick-cash-btn {
+            min-height: 44px;
+            border-radius: 10px;
+            border: 1px solid #94a3b8;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .change-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .submit-queue-btn {
+            width: 100%;
+            min-height: 56px;
+            background: #15803d;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 900;
+            border-radius: 14px;
+        }
+
+        /* ==================== หน้า 2: คิวหน้าเตา ==================== */
+        .queue-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .queue-list {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .queue-card {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .queue-card.calling {
+            border-color: #d97706;
+            background: #fffbeb;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+        }
+
+        .queue-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .queue-code {
+            font-size: 26px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .queue-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .status-chip {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .chip-paid {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .chip-unpaid {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .queue-note {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 9px;
+        }
+
+        .queue-item-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-top: 6px;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .queue-item-pill.dine {
+            background: var(--dine-bg);
+            color: #1e3a8a;
+            border: 1.5px solid #93c5fd;
+        }
+
+        .queue-item-pill.take {
+            background: var(--take-bg);
+            color: #7c2d12;
+            border: 1.5px solid #fdba74;
+        }
+
+        .queue-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .queue-actions.two-cols {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .live-box {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            border-radius: 14px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        /* ==================== หน้า 3: สรุปยอด & ต้นทุน ==================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .kpi-box {
+            border-radius: 14px;
+            padding: 14px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+        }
+
+        .kpi-box.sales {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .kpi-box.cost {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+
+        .kpi-box.profit-pos {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+
+        .kpi-box.profit-neg {
+            background: #fef2f2;
+            border-color: #f87171;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0.85;
+        }
+
+        .kpi-val {
+            font-size: 26px;
+            font-weight: 900;
+            margin-top: 4px;
+        }
+
+        .breakdown-4-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .type-card {
+            border-radius: 12px;
+            padding: 12px;
+            border: 1.5px solid #cbd5e1;
+        }
+
+        .type-card.dine {
+            background: var(--dine-bg);
+            border-color: #93c5fd;
+            color: #1e3a8a;
+        }
+
+        .type-card.take {
+            background: var(--take-bg);
+            border-color: #fdba74;
+            color: #7c2d12;
+        }
+
+        .cost-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        @media (min-width: 640px) {
+            .cost-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .cost-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 11px;
+            padding: 8px 12px;
+        }
+
+        .cost-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .cost-input {
+            width: 110px;
+            min-height: 42px;
+            border: 1.5px solid #94a3b8;
+            border-radius: 9px;
+            padding: 6px 10px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            text-align: right;
+            background: #ffffff;
+        }
+
+        .bill-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+            margin-bottom: 8px;
+        }
+
+        .confirm-box {
+            background: #fef2f2;
+            border: 2px solid #fca5a5;
+            border-radius: 14px;
+            padding: 14px;
+            margin-top: 10px;
+        }
+
+        /* ==================== โหมดจอแสดงผลคิวสดสำหรับลูกค้า (?live=...) ==================== */
+        .live-viewer-overlay {
+            position: fixed;
+            inset: 0;
+            background: #020617;
+            color: #ffffff;
+            z-index: 100;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .live-now-banner {
+            background: linear-gradient(135deg, #ea580c, #f59e0b);
+            color: #0f172a;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .live-viewer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .live-viewer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .live-viewer-card {
+            background: #0f172a;
+            border: 1.5px solid #334155;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .live-viewer-card.now {
+            border-color: #fbbf24;
+            background: #1e1b0b;
+        }
+
+        /* กล่องแจ้งเตือน Toast แบบเรียบง่าย */
+        .toast {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 800;
+            z-index: 120;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            display: none;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== ส่วนหัว ==================== -->
+    <header class="top-header">
+        <div class="header-inner">
+            <div class="brand-box">
+                <div class="brand-icon">🍳</div>
+                <div style="min-width:0;">
+                    <div class="brand-title" id="header-store-name">หอยทอด POS</div>
+                    <div class="brand-sub" id="header-date-text">วันนี้</div>
+                </div>
+            </div>
+            <div class="header-sales-pill">
+                <span class="header-sales-label">ยอดขายวันนี้</span>
+                <span class="header-sales-val" id="header-sales-amount">฿0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- แท็บนำทางบน Desktop (>= 768px) -->
+    <div class="desktop-nav">
+        <button type="button" class="desktop-tab-btn active" data-page="pos" onclick="goPage('pos')">
+            <span>🛒</span> หน้าร้าน
+        </button>
+        <button type="button" class="desktop-tab-btn" data-page="queue" onclick="goPage('queue')">
+            <span>🔥</span> คิวหน้าเตา <span class="count-badge" id="desk-queue-badge">0</span>
+        </button>
+        <button type="button" class="desktop-tab-btn" data-page="summary" onclick="goPage('summary')">
+            <span>📊</span> สรุปยอด
+        </button>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสั้นๆ -->
+    <div id="toast-msg" class="toast"></div>
+
+    <!-- ==================== เนื้อหาหลัก: แสดงทีละ 1 หน้าเท่านั้น ==================== -->
+    <main class="page-container">
+
+        <!-- ==================== หน้า 1: หน้าร้าน ==================== -->
+        <section id="page-pos" class="page active">
+            <!-- แยกโซนทานที่ร้าน (น้ำเงิน) และกลับบ้าน (ส้ม) ชัดเจน -->
+            <div class="zone-grid">
+                <!-- โซนสีน้ำเงิน: ทานที่ร้าน -->
+                <div class="zone-dine">
+                    <div class="zone-header-dine">
+                        <span>🍽️ ทานที่ร้าน</span>
+                        <span style="font-size:12px;">ใส่จาน</span>
+                    </div>
+                    <button type="button" class="menu-btn-dine" onclick="addMenu('dine_reg')">
+                        <div>
+                            <span class="menu-item-name">ธรรมดา ทานร้าน</span>
+                            <span class="menu-item-sub">หอยทอดธรรมดา • ทานที่ร้าน</span>
+                        </div>
+                        <span class="price-tag-dine">40 บ.</span>
+                    </button>
+                    <button type="button" class="menu-btn-dine" onclick="addMenu('dine_spc')">
+                        <div>
+                            <span class="menu-item-name">พิเศษ ทานร้าน</span>
+                            <span class="menu-item-sub">หอยทอดพิเศษ • ทานที่ร้าน</span>
+                        </div>
+                        <span class="price-tag-dine">50 บ.</span>
+                    </button>
+                </div>
+
+                <!-- โซนสีส้ม: กลับบ้าน -->
+                <div class="zone-take">
+                    <div class="zone-header-take">
+                        <span>🛍️ กลับบ้าน</span>
+                        <span style="font-size:12px;">ห่อกลับ</span>
+                    </div>
+                    <button type="button" class="menu-btn-take" onclick="addMenu('take_reg')">
+                        <div>
+                            <span class="menu-item-name">ธรรมดา กลับบ้าน</span>
+                            <span class="menu-item-sub">หอยทอดธรรมดา • กลับบ้าน</span>
+                        </div>
+                        <span class="price-tag-take">40 บ.</span>
+                    </button>
+                    <button type="button" class="menu-btn-take" onclick="addMenu('take_spc')">
+                        <div>
+                            <span class="menu-item-name">พิเศษ กลับบ้าน</span>
+                            <span class="menu-item-sub">หอยทอดพิเศษ • กลับบ้าน</span>
+                        </div>
+                        <span class="price-tag-take">50 บ.</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- รายการออเดอร์ปัจจุบัน & ส่งเข้าคิว -->
+            <div class="card">
+                <div class="section-heading">
+                    <span>📝 ออเดอร์ปัจจุบัน (<span id="next-queue-label">Q001</span>)</span>
+                    <button type="button" class="btn btn-ghost" style="min-height:38px; padding:6px 10px; font-size:13px;" onclick="clearCurrentOrder()">ล้างรายการ</button>
+                </div>
+
+                <div id="current-order-list"></div>
+
+                <div style="margin-top:10px;">
+                    <input type="text" id="order-note-input" class="input-box" placeholder="ชื่อลูกค้า / โต๊ะ / หมายเหตุ (ถ้ามี)">
+                </div>
+
+                <div class="total-banner">
+                    <div>
+                        <div style="font-size:12px; color:#cbd5e1;">รวมทั้งหมด <span id="order-total-qty">0</span> จาน</div>
+                        <div style="font-size:15px; font-weight:800;">ยอดชำระ</div>
+                    </div>
+                    <div class="total-amount" id="order-total-price">฿0</div>
+                </div>
+
+                <!-- สถานะการจ่ายเงิน -->
+                <div class="pay-mode-row">
+                    <button type="button" id="mode-paid-btn" class="pay-mode-btn active-paid" onclick="setPayMode('paid')">✓ จ่ายแล้ว</button>
+                    <button type="button" id="mode-unpaid-btn" class="pay-mode-btn" onclick="setPayMode('unpaid')">⏳ จ่ายทีหลัง</button>
+                </div>
+
+                <!-- คำนวณเงินทอนเมื่อเลือกจ่ายแล้ว -->
+                <div id="pos-cash-box" class="cash-panel">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                        <label for="pos-cash-received" style="font-size:14px; font-weight:800;">รับเงินมา (บาท):</label>
+                        <input type="number" id="pos-cash-received" class="cost-input" style="width:130px;" min="0" inputmode="numeric" placeholder="0" oninput="calcPosChange()">
+                    </div>
+                    <div class="quick-cash-grid">
+                        <button type="button" class="quick-cash-btn" onclick="applyPosQuickCash('exact')">พอดี</button>
+                        <button type="button" class="quick-cash-btn" onclick="applyPosQuickCash(50)">50</button>
+                        <button type="button" class="quick-cash-btn" onclick="applyPosQuickCash(100)">100</button>
+                        <button type="button" class="quick-cash-btn" onclick="applyPosQuickCash(500)">500</button>
+                        <button type="button" class="quick-cash-btn" onclick="applyPosQuickCash(1000)">1000</button>
+                    </div>
+                    <div class="change-line">
+                        <span>เงินทอน:</span>
+                        <span id="pos-change-display" style="color:var(--success); font-size:18px;">฿0</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn submit-queue-btn" onclick="submitOrder()">
+                    🚀 ส่งเข้าคิว (<span id="submit-q-code">Q001</span>)
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== หน้า 2: คิวหน้าเตา ==================== -->
+        <section id="page-queue" class="page">
+            <div class="card">
+                <div class="section-heading" style="margin-bottom:6px;">
+                    <span>🔥 คิวที่กำลังทำ (<span id="queue-active-count">0</span> คิว)</span>
+                    <button type="button" class="btn btn-success" style="min-height:42px; padding:8px 12px; font-size:13px;" onclick="toggleLiveSettings()">
+                        📡 ตั้งค่า Live คิว
+                    </button>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted);">
+                    กด <strong>เรียกคิว</strong> เพื่อออกเสียงเรียก • กด <strong>เสร็จสิ้น</strong> เพื่อบันทึกเข้ายอดขายวันนี้
+                </div>
+
+                <!-- กล่องตั้งค่า Live คิว -->
+                <div id="live-settings-box" class="live-box" style="display:none;">
+                    <div style="font-size:14px; font-weight:800; color:#065f46; margin-bottom:8px;">
+                        แชร์หน้าจอคิวสดให้ลูกค้าหรือคนหน้าเตาดู
+                    </div>
+                    <div style="display:flex; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="live-room-input" class="input-box" style="min-height:44px;" placeholder="รหัสห้อง เช่น hoytod-shop1">
+                        <button type="button" id="btn-live-toggle" class="btn btn-success" style="min-height:44px; white-space:nowrap;" onclick="toggleLiveBroadcast()">เริ่ม Live</button>
+                    </div>
+                    <div id="live-status-label" style="font-size:12px; font-weight:700; color:#047857; margin-bottom:8px;">
+                        สถานะ: ยังไม่ได้เปิด Live
+                    </div>
+                    <div id="live-link-area" style="display:none;">
+                        <input type="text" id="live-share-url" class="input-box" style="min-height:42px; font-size:12px; margin-bottom:8px;" readonly>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-primary" style="flex:1; min-height:42px; font-size:13px;" onclick="copyLiveLink()">📋 คัดลอกลิงก์</button>
+                            <button type="button" class="btn btn-ghost" style="flex:1; min-height:42px; font-size:13px;" onclick="previewLiveBoard()">👀 เปิดดูหน้าจอ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="queue-cards-container" class="queue-list"></div>
+        </section>
+
+        <!-- ==================== หน้า 3: สรุปยอด & ต้นทุน ==================== -->
+        <section id="page-summary" class="page">
+            <!-- ยอดขายรวม / ต้นทุนรวม / กำไรสุทธิ -->
+            <div class="kpi-grid">
+                <div class="kpi-box sales">
+                    <div class="kpi-label">ยอดขายรวมวันนี้</div>
+                    <div class="kpi-val" style="color:#4ade80;" id="sum-sales-val">฿0</div>
+                    <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+                        <span id="sum-bill-count">0</span> บิล • รวม <span id="sum-dish-count">0</span> จาน
+                    </div>
+                </div>
+
+                <div class="kpi-box cost">
+                    <div class="kpi-label" style="color:#991b1b;">ต้นทุนรวม (14 รายการ)</div>
+                    <div class="kpi-val" style="color:#dc2626;" id="sum-cost-val">฿0</div>
+                    <div style="font-size:12px; color:#7f1d1d; margin-top:4px;">
+                        กรอกแล้ว <span id="sum-cost-count">0</span> / 14 รายการ
+                    </div>
+                </div>
+
+                <div id="profit-kpi-box" class="kpi-box profit-pos">
+                    <div class="kpi-label" id="profit-kpi-label" style="color:#166534;">กำไรสุทธิ</div>
+                    <div class="kpi-val" id="sum-profit-val" style="color:#15803d;">฿0</div>
+                    <div style="font-size:12px; color:#166534; margin-top:4px;">ยอดขายหักต้นทุนรวม</div>
+                </div>
+            </div>
+
+            <!-- แยกจำนวนจานและยอดเงินทั้ง 4 ประเภท -->
+            <div class="card">
+                <div class="section-heading"><span>🍽️🛍️ สรุปแยกประเภทเมนู</span></div>
+                <div class="breakdown-4-grid">
+                    <div class="type-card dine">
+                        <div style="font-size:13px; font-weight:800;">ธรรมดา ทานร้าน (40.-)</div>
+                        <div style="font-size:22px; font-weight:900; margin-top:4px;"><span id="cnt-dine-reg">0</span> จาน</div>
+                        <div style="font-size:12px; font-weight:700;" id="money-dine-reg">฿0</div>
+                    </div>
+                    <div class="type-card dine">
+                        <div style="font-size:13px; font-weight:800;">พิเศษ ทานร้าน (50.-)</div>
+                        <div style="font-size:22px; font-weight:900; margin-top:4px;"><span id="cnt-dine-spc">0</span> จาน</div>
+                        <div style="font-size:12px; font-weight:700;" id="money-dine-spc">฿0</div>
+                    </div>
+                    <div class="type-card take">
+                        <div style="font-size:13px; font-weight:800;">ธรรมดา กลับบ้าน (40.-)</div>
+                        <div style="font-size:22px; font-weight:900; margin-top:4px;"><span id="cnt-take-reg">0</span> จาน</div>
+                        <div style="font-size:12px; font-weight:700;" id="money-take-reg">฿0</div>
+                    </div>
+                    <div class="type-card take">
+                        <div style="font-size:13px; font-weight:800;">พิเศษ กลับบ้าน (50.-)</div>
+                        <div style="font-size:22px; font-weight:900; margin-top:4px;"><span id="cnt-take-spc">0</span> จาน</div>
+                        <div style="font-size:12px; font-weight:700;" id="money-take-spc">฿0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ต้นทุนทั้ง 14 รายการ -->
+            <div class="card">
+                <div class="section-heading">
+                    <span>📦 ต้นทุนประจำวัน (14 รายการ)</span>
+                    <button type="button" class="btn btn-ghost" style="min-height:38px; padding:6px 10px; font-size:13px;" onclick="clearAllCosts()">ล้างต้นทุน</button>
+                </div>
+                <div id="cost-inputs-container" class="cost-grid"></div>
+            </div>
+
+            <!-- ปุ่มคัดลอกสรุปส่ง LINE -->
+            <div class="card">
+                <button type="button" class="btn btn-line" style="width:100%; min-height:54px; font-size:17px;" onclick="copySummaryToLine()">
+                    💬 คัดลอกสรุปส่ง LINE
+                </button>
+            </div>
+
+            <!-- รายการบิลที่เสร็จสิ้นวันนี้ -->
+            <div class="card">
+                <div class="section-heading"><span>🧾 บิลที่เสร็จสิ้นวันนี้</span></div>
+                <div id="completed-orders-container"></div>
+            </div>
+
+            <!-- ตั้งชื่อร้าน & รีเซ็ตวันใหม่ (ยืนยัน 2 ขั้นตอน) -->
+            <div class="card">
+                <div class="section-heading"><span>⚙️ ตั้งชื่อร้าน & เริ่มวันใหม่</span></div>
+                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                    <input type="text" id="store-name-input" class="input-box" placeholder="ตั้งชื่อร้าน เช่น หอยทอดป้าหน่อย">
+                    <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="saveStoreName()">บันทึกชื่อ</button>
+                </div>
+
+                <button type="button" id="btn-reset-step1" class="btn btn-danger" style="width:100%;" onclick="showResetConfirmBox()">
+                    🔄 รีเซ็ตวันใหม่
+                </button>
+
+                <div id="reset-confirm-box" class="confirm-box" style="display:none;">
+                    <div style="font-size:14px; font-weight:800; color:#991b1b; margin-bottom:8px;">
+                        ยืนยันอีกครั้ง: ล้างยอดขาย บิล ต้นทุน 14 รายการ และเริ่มคิวที่ Q001 ใหม่ทั้งหมดใช่หรือไม่?
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button type="button" class="btn btn-ghost" onclick="hideResetConfirmBox()">ยกเลิก</button>
+                        <button type="button" class="btn btn-danger" onclick="confirmResetNewDay()">ยืนยันล้างข้อมูล</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== แถบนำทางด้านล่างสำหรับมือถือ (< 768px) ==================== -->
+    <nav class="mobile-bottom-nav" aria-label="เมนูหลักมือถือ">
+        <button type="button" class="mobile-nav-btn active" data-page="pos" onclick="goPage('pos')">
+            <span class="nav-emoji">🛒</span>
+            <span>หน้าร้าน</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-page="queue" onclick="goPage('queue')">
+            <span class="nav-emoji">🔥</span>
+            <span>คิวหน้าเตา <span class="count-badge" id="mob-queue-badge">0</span></span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-page="summary" onclick="goPage('summary')">
+            <span class="nav-emoji">📊</span>
+            <span>สรุปยอด</span>
+        </button>
+    </nav>
+
+    <!-- ==================== หน้าจอแสดงคิวสดเมื่อเปิดผ่าน ?live=ROOM_CODE ==================== -->
+    <div id="live-viewer-screen" class="live-viewer-overlay" style="display:none;">
+        <div style="max-width:900px; margin:0 auto;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+                <div>
+                    <div style="font-size:22px; font-weight:900;" id="viewer-title">🔴 คิวสดหน้าร้าน</div>
+                    <div style="font-size:12px; color:#94a3b8;" id="viewer-updated-at">กำลังอัปเดตคิว...</div>
+                </div>
+                <button type="button" class="btn btn-ghost" style="min-height:42px; font-size:13px;" onclick="exitLiveViewer()">ออก</button>
+            </div>
+
+            <div class="live-now-banner">
+                <div style="font-size:13px; font-weight:800;">คิวที่กำลังทำตอนนี้</div>
+                <div style="font-size:38px; font-weight:900; line-height:1.15;" id="viewer-current-q">-</div>
+                <div style="font-size:13px; font-weight:700; margin-top:4px;">รอทั้งหมด <span id="viewer-waiting-count">0</span> คิว</div>
+            </div>
+
+            <div id="viewer-list" class="live-viewer-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== ข้อมูลเมนูและต้นทุน 14 รายการ ==================== */
+        const MENUS = {
+            dine_reg: { id: 'dine_reg', zone: 'dine', zoneName: 'ทานร้าน', dish: 'ธรรมดา', label: 'ธรรมดา ทานร้าน', price: 40 },
+            dine_spc: { id: 'dine_spc', zone: 'dine', zoneName: 'ทานร้าน', dish: 'พิเศษ', label: 'พิเศษ ทานร้าน', price: 50 },
+            take_reg: { id: 'take_reg', zone: 'take', zoneName: 'กลับบ้าน', dish: 'ธรรมดา', label: 'ธรรมดา กลับบ้าน', price: 40 },
+            take_spc: { id: 'take_spc', zone: 'take', zoneName: 'กลับบ้าน', dish: 'พิเศษ', label: 'พิเศษ กลับบ้าน', price: 50 }
+        };
+
+        const COST_ITEMS = [
+            { id: 'flour', name: '1. แป้ง' },
+            { id: 'egg', name: '2. ไข่' },
+            { id: 'oil', name: '3. น้ำมัน' },
+            { id: 'sauce_pack', name: '4. แพ็คน้ำจิ้ม' },
+            { id: 'box', name: '5. กล่อง' },
+            { id: 'chili', name: '6. ซอสพริก' },
+            { id: 'sugar', name: '7. น้ำตาล' },
+            { id: 'bag_7x15', name: '8. ถุงขนาด 7x15' },
+            { id: 'bag_8x16', name: '9. ถุงขนาด 8x16' },
+            { id: 'sauce_cup', name: '10. ถ้วยน้ำจิ้ม' },
+            { id: 'oyster', name: '11. หอย' },
+            { id: 'sprout', name: '12. ถั่วงอก' },
+            { id: 'gas', name: '13. แก๊ซ' },
+            { id: 'chopsticks', name: '14. ตะเกียบ' }
+        ];
+
+        const STORAGE_KEY = 'hoytod_simple_pos_v1';
+
+        let state = {
+            storeName: 'หอยทอด POS',
+            nextQueueNo: 1,
+            activeQueues: [],
+            completedOrders: [],
+            costs: {},
+            liveEnabled: false,
+            liveRoom: 'hoytod-room1'
+        };
+
+        // ออเดอร์ปัจจุบันในหน้าร้าน
+        let draftItems = {};     // { dine_reg: 1, ... }
+        let payMode = 'paid';    // 'paid' | 'unpaid'
+        let callingQueueId = null;
+        let livePollTimer = null;
+
+        /* ==================== เริ่มต้นทำงาน ==================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderDateHeader();
+            renderCostInputs();
+            renderAll();
+
+            const params = new URLSearchParams(window.location.search);
+            const liveParam = params.get('live');
+            if (liveParam) {
+                startLiveViewer(liveParam);
+            }
+        });
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.storeName = parsed.storeName || 'หอยทอด POS';
+                    state.nextQueueNo = Number(parsed.nextQueueNo) > 0 ? Number(parsed.nextQueueNo) : 1;
+                    state.activeQueues = Array.isArray(parsed.activeQueues) ? parsed.activeQueues : [];
+                    state.completedOrders = Array.isArray(parsed.completedOrders) ? parsed.completedOrders : [];
+                    state.costs = parsed.costs && typeof parsed.costs === 'object' ? parsed.costs : {};
+                    state.liveEnabled = Boolean(parsed.liveEnabled);
+                    state.liveRoom = parsed.liveRoom || 'hoytod-room1';
+                }
+            } catch (err) {
+                console.warn('โหลดข้อมูลไม่สำเร็จ:', err);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (state.liveEnabled && state.liveRoom) {
+                    broadcastLiveState();
+                }
+            } catch (err) {
+                console.warn('บันทึกข้อมูลไม่สำเร็จ:', err);
+            }
+        }
+
+        function renderDateHeader() {
+            const now = new Date();
+            document.getElementById('header-date-text').textContent = now.toLocaleDateString('th-TH', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function formatQ(num) {
+            return 'Q' + String(num).padStart(3, '0');
+        }
+
+        function formatTimeShort(iso) {
+            try {
+                return new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                el.style.display = 'none';
+            }, 1800);
+        }
+
+        /* ==================== สลับหน้าจอ (แสดงทีละ 1 หน้าชัดเจน) ==================== */
+        function goPage(pageName) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => p.classList.remove('active'));
+
+            const targetPage = document.getElementById('page-' + pageName);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            document.querySelectorAll('.mobile-nav-btn, .desktop-tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-page') === pageName) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            renderAll();
+        }
+
+        /* ==================== หน้า 1: รับออเดอร์หน้าร้าน ==================== */
+        function addMenu(menuId) {
+            if (!MENUS[menuId]) return;
+            draftItems[menuId] = (draftItems[menuId] || 0) + 1;
+            renderDraftOrder();
+            showToast('เพิ่ม ' + MENUS[menuId].label);
+        }
+
+        function changeDraftQty(menuId, diff) {
+            if (!draftItems[menuId]) return;
+            draftItems[menuId] += diff;
+            if (draftItems[menuId] <= 0) {
+                delete draftItems[menuId];
+            }
+            renderDraftOrder();
+        }
+
+        function removeDraftItem(menuId) {
+            delete draftItems[menuId];
+            renderDraftOrder();
+        }
+
+        function clearCurrentOrder() {
+            draftItems = {};
+            document.getElementById('order-note-input').value = '';
+            document.getElementById('pos-cash-received').value = '';
+            renderDraftOrder();
+        }
+
+        function getDraftTotals() {
+            let qty = 0;
+            let total = 0;
+            Object.keys(draftItems).forEach(id => {
+                const count = draftItems[id] || 0;
+                if (count > 0 && MENUS[id]) {
+                    qty += count;
+                    total += count * MENUS[id].price;
+                }
+            });
+            return { qty, total };
+        }
+
+        function setPayMode(mode) {
+            payMode = mode;
+            const paidBtn = document.getElementById('mode-paid-btn');
+            const unpaidBtn = document.getElementById('mode-unpaid-btn');
+            const cashBox = document.getElementById('pos-cash-box');
+
+            if (mode === 'paid') {
+                paidBtn.className = 'pay-mode-btn active-paid';
+                unpaidBtn.className = 'pay-mode-btn';
+                cashBox.style.display = 'block';
+            } else {
+                paidBtn.className = 'pay-mode-btn';
+                unpaidBtn.className = 'pay-mode-btn active-unpaid';
+                cashBox.style.display = 'none';
+            }
+        }
+
+        function applyPosQuickCash(val) {
+            const { total } = getDraftTotals();
+            const input = document.getElementById('pos-cash-received');
+            input.value = val === 'exact' ? (total > 0 ? total : '') : val;
+            calcPosChange();
+        }
+
+        function calcPosChange() {
+            const { total } = getDraftTotals();
+            const cash = parseFloat(document.getElementById('pos-cash-received').value) || 0;
+            const disp = document.getElementById('pos-change-display');
+
+            if (cash === 0 || total === 0) {
+                disp.textContent = '฿0';
+                disp.style.color = 'var(--success)';
+                return;
+            }
+
+            const diff = cash - total;
+            if (diff < 0) {
+                disp.textContent = 'ขาด ฿' + Math.abs(diff).toLocaleString();
+                disp.style.color = 'var(--danger)';
+            } else {
+                disp.textContent = '฿' + diff.toLocaleString();
+                disp.style.color = 'var(--success)';
+            }
+        }
+
+        function renderDraftOrder() {
+            const nextCode = formatQ(state.nextQueueNo);
+            document.getElementById('next-queue-label').textContent = nextCode;
+            document.getElementById('submit-q-code').textContent = nextCode;
+
+            const listEl = document.getElementById('current-order-list');
+            const orderKeys = ['dine_reg', 'dine_spc', 'take_reg', 'take_spc'].filter(k => (draftItems[k] || 0) > 0);
+            const { qty, total } = getDraftTotals();
+
+            document.getElementById('order-total-qty').textContent = qty;
+            document.getElementById('order-total-price').textContent = '฿' + total.toLocaleString();
+
+            if (orderKeys.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:16px 8px; font-size:14px;">ยังไม่ได้เลือกเมนู กดปุ่มด้านบนเพื่อเพิ่ม</div>';
+            } else {
+                listEl.innerHTML = orderKeys.map(id => {
+                    const m = MENUS[id];
+                    const c = draftItems[id];
+                    return `
+                        <div class="order-row ${m.zone}">
+                            <div>
+                                <div style="font-size:15px; font-weight:800;">${escapeHtml(m.label)}</div>
+                                <div style="font-size:12px; font-weight:700; opacity:0.8;">${m.price} บ. × ${c} = ฿${(m.price * c).toLocaleString()}</div>
+                            </div>
+                            <div class="qty-controls">
+                                <button type="button" class="qty-btn" onclick="changeDraftQty('${id}', -1)">-</button>
+                                <span class="qty-num">${c}</span>
+                                <button type="button" class="qty-btn" onclick="changeDraftQty('${id}', 1)">+</button>
+                                <button type="button" class="qty-btn del" onclick="removeDraftItem('${id}')">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            calcPosChange();
+        }
+
+        function submitOrder() {
+            const { qty, total } = getDraftTotals();
+            if (qty === 0) {
+                showToast('กรุณาเลือกเมนูก่อนส่งเข้าคิว');
+                return;
+            }
+
+            const note = document.getElementById('order-note-input').value.trim();
+            const items = ['dine_reg', 'dine_spc', 'take_reg', 'take_spc']
+                .filter(id => (draftItems[id] || 0) > 0)
+                .map(id => {
+                    const m = MENUS[id];
+                    const count = draftItems[id];
+                    return {
+                        menuId: id,
+                        zone: m.zone,
+                        zoneName: m.zoneName,
+                        dish: m.dish,
+                        label: m.label,
+                        price: m.price,
+                        qty: count
+                    };
+                });
+
+            const qNo = state.nextQueueNo;
+            const qCode = formatQ(qNo);
+
+            state.activeQueues.push({
+                id: 'Q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                queueNo: qNo,
+                queueCode: qCode,
+                note: note,
+                items: items,
+                totalQty: qty,
+                totalPrice: total,
+                paid: payMode === 'paid',
+                createdAt: new Date().toISOString()
+            });
+
+            state.nextQueueNo += 1;
+            saveState();
+
+            clearCurrentOrder();
+            setPayMode('paid');
+            renderAll();
+            showToast('ส่งเข้าคิว ' + qCode + ' แล้ว');
+        }
+
+        /* ==================== หน้า 2: คิวหน้าเตา ==================== */
+        function renderQueuePage() {
+            const count = state.activeQueues.length;
+            document.getElementById('queue-active-count').textContent = count;
+            document.getElementById('desk-queue-badge').textContent = count;
+            document.getElementById('mob-queue-badge').textContent = count;
+
+            const container = document.getElementById('queue-cards-container');
+            if (count === 0) {
+                container.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:#64748b; padding:28px 14px; font-weight:700;">ไม่มีคิวรอทำในขณะนี้</div>';
+                return;
+            }
+
+            container.innerHTML = state.activeQueues.map(q => {
+                const isCalling = callingQueueId === q.id;
+                const chipHtml = q.paid
+                    ? `<span class="status-chip chip-paid">จ่ายแล้ว ฿${q.totalPrice.toLocaleString()}</span>`
+                    : `<span class="status-chip chip-unpaid">ยังไม่จ่าย ฿${q.totalPrice.toLocaleString()}</span>`;
+
+                const noteHtml = q.note
+                    ? `<div class="queue-note">หมายเหตุ/โต๊ะ: ${escapeHtml(q.note)}</div>`
+                    : '';
+
+                const itemsHtml = q.items.map(it => {
+                    const icon = it.zone === 'dine' ? '🍽️' : '🛍️';
+                    return `
+                        <div class="queue-item-pill ${it.zone}">
+                            <span>${icon} ${escapeHtml(it.label)}</span>
+                            <span>× ${it.qty}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const payBtnHtml = !q.paid
+                    ? `<button type="button" class="btn btn-warning" style="font-size:13px;" onclick="markQueuePaid('${q.id}')">💵 รับเงิน</button>`
+                    : '';
+
+                const actionGridClass = !q.paid ? 'queue-actions' : 'queue-actions two-cols';
+
+                return `
+                    <div class="queue-card ${isCalling ? 'calling' : ''}">
+                        <div>
+                            <div class="queue-top">
+                                <div>
+                                    <div class="queue-code">${q.queueCode}</div>
+                                    <div class="queue-meta">${formatTimeShort(q.createdAt)} • ${q.totalQty} จาน</div>
+                                </div>
+                                ${chipHtml}
+                            </div>
+                            ${noteHtml ? `<div style="margin-top:8px;">${noteHtml}</div>` : ''}
+                            <div style="margin-top:8px;">${itemsHtml}</div>
+                        </div>
+                        <div class="${actionGridClass}">
+                            <button type="button" class="btn btn-ghost" style="font-size:13px;" onclick="callQueue('${q.id}')">📢 เรียกคิว</button>
+                            ${payBtnHtml}
+                            <button type="button" class="btn btn-success" style="font-size:13px;" onclick="finishQueue('${q.id}')">✓ เสร็จสิ้น</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function callQueue(queueId) {
+            const q = state.activeQueues.find(item => item.id === queueId);
+            if (!q) return;
+
+            callingQueueId = queueId;
+            renderQueuePage();
+            showToast('เรียกคิว ' + q.queueCode);
+
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const digits = String(q.queueNo).split('').join(' ');
+                    const text = `เชิญคิว ${digits} ${q.note ? q.note : ''} รับหอยทอดครับ`;
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'th-TH';
+                    utter.rate = 0.95;
+                    window.speechSynthesis.speak(utter);
+                }
+            } catch (_) {
+                // ข้ามหากอุปกรณ์ไม่รองรับเสียงพูด
+            }
+        }
+
+        function markQueuePaid(queueId) {
+            const q = state.activeQueues.find(item => item.id === queueId);
+            if (!q) return;
+            q.paid = true;
+            saveState();
+            renderQueuePage();
+            showToast('รับเงินคิว ' + q.queueCode + ' แล้ว');
+        }
+
+        function finishQueue(queueId) {
+            const idx = state.activeQueues.findIndex(item => item.id === queueId);
+            if (idx === -1) return;
+
+            const order = state.activeQueues[idx];
+            order.paid = true;
+            order.finishedAt = new Date().toISOString();
+
+            state.activeQueues.splice(idx, 1);
+            state.completedOrders.unshift(order);
+            if (callingQueueId === queueId) {
+                callingQueueId = null;
+            }
+
+            saveState();
+            renderAll();
+            showToast('เสร็จสิ้นคิว ' + order.queueCode + ' บันทึกยอดขายแล้ว');
+        }
+
+        /* ==================== หน้า 3: สรุปยอดขาย & ต้นทุน 14 รายการ ==================== */
+        function renderCostInputs() {
+            const container = document.getElementById('cost-inputs-container');
+            container.innerHTML = COST_ITEMS.map(item => {
+                const val = state.costs[item.id] > 0 ? state.costs[item.id] : '';
+                return `
+                    <div class="cost-row">
+                        <label class="cost-name" for="cost-${item.id}">${item.name}</label>
+                        <input type="number" id="cost-${item.id}" class="cost-input" min="0" step="any" inputmode="decimal" placeholder="0" value="${val}" oninput="updateCostValue('${item.id}', this.value)">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateCostValue(costId, rawVal) {
+            const num = parseFloat(rawVal);
+            if (!isNaN(num) && num > 0) {
+                state.costs[costId] = num;
+            } else {
+                delete state.costs[costId];
+            }
+            saveState();
+            renderSummaryPage();
+        }
+
+        function clearAllCosts() {
+            state.costs = {};
+            saveState();
+            renderCostInputs();
+            renderSummaryPage();
+            showToast('ล้างค่าต้นทุนทั้งหมดแล้ว');
+        }
+
+        function getSalesSummary() {
+            const counts = { dine_reg: 0, dine_spc: 0, take_reg: 0, take_spc: 0 };
+            let totalSales = 0;
+            let totalDishes = 0;
+
+            state.completedOrders.forEach(ord => {
+                totalSales += Number(ord.totalPrice) || 0;
+                (ord.items || []).forEach(it => {
+                    const q = Number(it.qty) || 0;
+                    totalDishes += q;
+                    if (counts[it.menuId] !== undefined) {
+                        counts[it.menuId] += q;
+                    }
+                });
+            });
+
+            return {
+                totalSales,
+                totalBills: state.completedOrders.length,
+                totalDishes,
+                counts
+            };
+        }
+
+        function getCostSummary() {
+            let totalCost = 0;
+            let filledCount = 0;
+            const nonZeroList = [];
+
+            COST_ITEMS.forEach(item => {
+                const amt = parseFloat(state.costs[item.id]) || 0;
+                if (amt > 0) {
+                    totalCost += amt;
+                    filledCount += 1;
+                    nonZeroList.push({ name: item.name, amount: amt });
+                }
+            });
+
+            return { totalCost, filledCount, nonZeroList };
+        }
+
+        function renderSummaryPage() {
+            const sales = getSalesSummary();
+            const cost = getCostSummary();
+            const profit = sales.totalSales - cost.totalCost;
+
+            document.getElementById('header-sales-amount').textContent = '฿' + sales.totalSales.toLocaleString();
+            document.getElementById('sum-sales-val').textContent = '฿' + sales.totalSales.toLocaleString();
+            document.getElementById('sum-bill-count').textContent = sales.totalBills;
+            document.getElementById('sum-dish-count').textContent = sales.totalDishes;
+
+            document.getElementById('sum-cost-val').textContent = '฿' + cost.totalCost.toLocaleString();
+            document.getElementById('sum-cost-count').textContent = cost.filledCount;
+
+            const profitBox = document.getElementById('profit-kpi-box');
+            const profitLabel = document.getElementById('profit-kpi-label');
+            const profitVal = document.getElementById('sum-profit-val');
+
+            if (profit < 0) {
+                profitBox.className = 'kpi-box profit-neg';
+                profitLabel.textContent = 'ขาดทุนสุทธิ';
+                profitLabel.style.color = '#991b1b';
+                profitVal.style.color = '#dc2626';
+                profitVal.textContent = '-฿' + Math.abs(profit).toLocaleString();
+            } else {
+                profitBox.className = 'kpi-box profit-pos';
+                profitLabel.textContent = 'กำไรสุทธิ';
+                profitLabel.style.color = '#166534';
+                profitVal.style.color = '#15803d';
+                profitVal.textContent = '฿' + profit.toLocaleString();
+            }
+
+            // แยก 4 ประเภท
+            document.getElementById('cnt-dine-reg').textContent = sales.counts.dine_reg;
+            document.getElementById('money-dine-reg').textContent = '฿' + (sales.counts.dine_reg * 40).toLocaleString();
+
+            document.getElementById('cnt-dine-spc').textContent = sales.counts.dine_spc;
+            document.getElementById('money-dine-spc').textContent = '฿' + (sales.counts.dine_spc * 50).toLocaleString();
+
+            document.getElementById('cnt-take-reg').textContent = sales.counts.take_reg;
+            document.getElementById('money-take-reg').textContent = '฿' + (sales.counts.take_reg * 40).toLocaleString();
+
+            document.getElementById('cnt-take-spc').textContent = sales.counts.take_spc;
+            document.getElementById('money-take-spc').textContent = '฿' + (sales.counts.take_spc * 50).toLocaleString();
+
+            // รายการบิลที่เสร็จสิ้น
+            const billsEl = document.getElementById('completed-orders-container');
+            if (state.completedOrders.length === 0) {
+                billsEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:14px; font-size:14px;">ยังไม่มีบิลที่เสร็จสิ้นวันนี้</div>';
+            } else {
+                billsEl.innerHTML = state.completedOrders.map(ord => {
+                    const itemsText = (ord.items || []).map(i => `${escapeHtml(i.label)} ×${i.qty}`).join(', ');
+                    return `
+                        <div class="bill-item">
+                            <div>
+                                <div style="font-size:14px; font-weight:800;">${ord.queueCode} ${ord.note ? '• ' + escapeHtml(ord.note) : ''}</div>
+                                <div style="font-size:12px; color:#475569; margin-top:2px;">${itemsText}</div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-size:16px; font-weight:900; color:var(--success);">฿${Number(ord.totalPrice).toLocaleString()}</span>
+                                <button type="button" class="qty-btn del" style="width:36px; height:36px; font-size:14px;" title="ลบบิล" onclick="deleteCompletedBill('${ord.id}')">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('store-name-input').value = state.storeName;
+        }
+
+        function deleteCompletedBill(orderId) {
+            state.completedOrders = state.completedOrders.filter(o => o.id !== orderId);
+            saveState();
+            renderAll();
+            showToast('ลบบิลเรียบร้อยแล้ว');
+        }
+
+        function copySummaryToLine() {
+            const sales = getSalesSummary();
+            const cost = getCostSummary();
+            const profit = sales.totalSales - cost.totalCost;
+            const dateStr = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            const costLines = cost.nonZeroList.length > 0
+                ? cost.nonZeroList.map(c => `• ${c.name}: ${c.amount.toLocaleString()} บาท`)
+                : ['• ไม่มีรายการต้นทุน'];
+
+            const profitText = profit >= 0
+                ? `✅ กำไรสุทธิ: ${profit.toLocaleString()} บาท`
+                : `⚠️ ขาดทุนสุทธิ: -${Math.abs(profit).toLocaleString()} บาท`;
+
+            const summaryText = [
+                `🍳 สรุปยอดขายร้าน ${state.storeName} (${dateStr})`,
+                `━━━━━━━━━━━━━━`,
+                `🍽️ ธรรมดา ทานร้าน (40.-): ${sales.counts.dine_reg} จาน (${(sales.counts.dine_reg * 40).toLocaleString()} บ.)`,
+                `🍽️ พิเศษ ทานร้าน (50.-): ${sales.counts.dine_spc} จาน (${(sales.counts.dine_spc * 50).toLocaleString()} บ.)`,
+                `🛍️ ธรรมดา กลับบ้าน (40.-): ${sales.counts.take_reg} จาน (${(sales.counts.take_reg * 40).toLocaleString()} บ.)`,
+                `🛍️ พิเศษ กลับบ้าน (50.-): ${sales.counts.take_spc} จาน (${(sales.counts.take_spc * 50).toLocaleString()} บ.)`,
+                `━━━━━━━━━━━━━━`,
+                `💰 ยอดขายรวม: ${sales.totalSales.toLocaleString()} บาท (${sales.totalDishes} จาน)`,
+                `📦 ต้นทุนรวม: ${cost.totalCost.toLocaleString()} บาท`,
+                ...costLines,
+                `━━━━━━━━━━━━━━`,
+                profitText
+            ].join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = summaryText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกสรุปส่ง LINE แล้ว');
+            } catch (_) {
+                showToast('คัดลอกไม่สำเร็จ');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function saveStoreName() {
+            const val = document.getElementById('store-name-input').value.trim();
+            state.storeName = val || 'หอยทอด POS';
+            saveState();
+            renderHeaderTitle();
+            showToast('บันทึกชื่อร้านแล้ว');
+        }
+
+        function renderHeaderTitle() {
+            document.getElementById('header-store-name').textContent = state.storeName;
+            document.title = state.storeName + ' - ระบบขาย & คิว';
+        }
+
+        function showResetConfirmBox() {
+            document.getElementById('reset-confirm-box').style.display = 'block';
+        }
+
+        function hideResetConfirmBox() {
+            document.getElementById('reset-confirm-box').style.display = 'none';
+        }
+
+        function confirmResetNewDay() {
+            const keepName = state.storeName;
+            const keepRoom = state.liveRoom;
+            state = {
+                storeName: keepName,
+                nextQueueNo: 1,
+                activeQueues: [],
+                completedOrders: [],
+                costs: {},
+                liveEnabled: false,
+                liveRoom: keepRoom
+            };
+            draftItems = {};
+            callingQueueId = null;
+            saveState();
+            hideResetConfirmBox();
+            renderCostInputs();
+            renderAll();
+            showToast('รีเซ็ตเริ่มวันใหม่เรียบร้อยแล้ว');
+        }
+
+        /* ==================== ระบบ Live คิว (?live=ROOM_CODE) ==================== */
+        function toggleLiveSettings() {
+            const box = document.getElementById('live-settings-box');
+            const isOpen = box.style.display === 'block';
+            box.style.display = isOpen ? 'none' : 'block';
+            if (!isOpen) {
+                document.getElementById('live-room-input').value = state.liveRoom;
+                syncLiveSettingsUI();
+            }
+        }
+
+        function getLiveUrl() {
+            const base = window.location.href.split('?')[0];
+            return `${base}?live=${encodeURIComponent(state.liveRoom)}`;
+        }
+
+        function syncLiveSettingsUI() {
+            const toggleBtn = document.getElementById('btn-live-toggle');
+            const statusLabel = document.getElementById('live-status-label');
+            const linkArea = document.getElementById('live-link-area');
+            const urlInput = document.getElementById('live-share-url');
+
+            if (state.liveEnabled) {
+                toggleBtn.textContent = 'หยุด Live';
+                toggleBtn.className = 'btn btn-danger';
+                statusLabel.textContent = 'สถานะ: กำลังถ่ายทอดสดคิวออนไลน์';
+                linkArea.style.display = 'block';
+                urlInput.value = getLiveUrl();
+            } else {
+                toggleBtn.textContent = 'เริ่ม Live';
+                toggleBtn.className = 'btn btn-success';
+                statusLabel.textContent = 'สถานะ: ยังไม่ได้เปิด Live';
+                linkArea.style.display = 'none';
+            }
+        }
+
+        function toggleLiveBroadcast() {
+            const cleanRoom = document.getElementById('live-room-input').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!cleanRoom) {
+                showToast('กรุณากรอกรหัสห้อง (ภาษาอังกฤษหรือตัวเลข)');
+                return;
+            }
+            state.liveRoom = cleanRoom;
+            state.liveEnabled = !state.liveEnabled;
+            saveState();
+            syncLiveSettingsUI();
+
+            if (state.liveEnabled) {
+                broadcastLiveState();
+                showToast('เริ่ม Live คิวแล้ว');
+            } else {
+                showToast('หยุด Live คิวแล้ว');
+            }
+        }
+
+        async function broadcastLiveState() {
+            if (!state.liveEnabled || !state.liveRoom) return;
+            const payload = {
+                storeName: state.storeName,
+                callingQueueId: callingQueueId,
+                updatedAt: new Date().toISOString(),
+                queues: state.activeQueues.map(q => ({
+                    id: q.id,
+                    queueCode: q.queueCode,
+                    note: q.note,
+                    totalQty: q.totalQty,
+                    items: q.items.map(i => ({ label: i.label, zone: i.zone, qty: i.qty }))
+                }))
+            };
+
+            try {
+                await fetch(`https://ntfy.sh/hoytod_live_${encodeURIComponent(state.liveRoom)}`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+            } catch (_) {
+                // หากเครือข่ายขัดข้องให้รออัปเดตครั้งถัดไป
+            }
+        }
+
+        function copyLiveLink() {
+            const input = document.getElementById('live-share-url');
+            input.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกลิงก์ Live แล้ว');
+            } catch (_) {
+                showToast('คัดลอกลิงก์ไม่สำเร็จ');
+            }
+        }
+
+        function previewLiveBoard() {
+            window.open(getLiveUrl(), '_blank');
+        }
+
+        function startLiveViewer(roomCode) {
+            document.getElementById('live-viewer-screen').style.display = 'block';
+            document.getElementById('viewer-title').textContent = '🔴 คิวสด • ' + decodeURIComponent(roomCode);
+            pollLiveViewer(roomCode);
+            livePollTimer = setInterval(() => pollLiveViewer(roomCode), 3500);
+        }
+
+        async function pollLiveViewer(roomCode) {
+            try {
+                const resp = await fetch(`https://ntfy.sh/hoytod_live_${encodeURIComponent(roomCode)}/json?poll=1&since=12h`);
+                const raw = await resp.text();
+                const lines = raw.trim().split('\n').filter(Boolean);
+                if (lines.length === 0) return;
+
+                const last = JSON.parse(lines[lines.length - 1]);
+                if (!last || !last.message) return;
+
+                const data = JSON.parse(last.message);
+                renderLiveViewer(data);
+            } catch (_) {
+                document.getElementById('viewer-updated-at').textContent = 'กำลังรอข้อมูลคิวจากหน้าร้าน...';
+            }
+        }
+
+        function renderLiveViewer(data) {
+            if (data.storeName) {
+                document.getElementById('viewer-title').textContent = '🔴 คิวสด • ' + data.storeName;
+            }
+            document.getElementById('viewer-updated-at').textContent = 'อัปเดตล่าสุด ' + formatTimeShort(data.updatedAt);
+
+            const list = Array.isArray(data.queues) ? data.queues : [];
+            document.getElementById('viewer-waiting-count').textContent = list.length;
+
+            const activeCall = list.find(q => q.id === data.callingQueueId) || list[0];
+            document.getElementById('viewer-current-q').textContent = activeCall ? activeCall.queueCode : 'ไม่มีคิวรอ';
+
+            const grid = document.getElementById('viewer-list');
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="live-viewer-card" style="grid-column:1/-1; text-align:center; color:#94a3b8;">ยังไม่มีคิวรอทำ</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map((q, idx) => {
+                const isNow = activeCall && q.queueCode === activeCall.queueCode;
+                const detail = (q.items || []).map(i => `${escapeHtml(i.label)} ×${i.qty}`).join(', ');
+                return `
+                    <div class="live-viewer-card ${isNow ? 'now' : ''}">
+                        <div style="display:flex; align-items:center; justify-content:space-between;">
+                            <span style="font-size:24px; font-weight:900; color:${isNow ? '#fbbf24' : '#ffffff'};">${q.queueCode}</span>
+                            <span style="font-size:12px; font-weight:800;">${isNow ? 'กำลังทำ' : 'รออีก ' + idx + ' คิว'}</span>
+                        </div>
+                        ${q.note ? `<div style="font-size:13px; font-weight:700; color:#e2e8f0; margin-top:4px;">${escapeHtml(q.note)}</div>` : ''}
+                        <div style="font-size:12px; color:#94a3b8; margin-top:6px;">${detail}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exitLiveViewer() {
+            if (livePollTimer) clearInterval(livePollTimer);
+            window.location.href = window.location.href.split('?')[0];
+        }
+
+        function renderAll() {
+            renderHeaderTitle();
+            renderDraftOrder();
+            renderQueuePage();
+            renderSummaryPage();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+    </script>
+</body>
+</html>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;6<!DOCTYPE html>
 <html lang="th">
 <head>
